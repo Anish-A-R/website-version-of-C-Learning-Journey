@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1.0">
+    <title>General Introduction To Input And Output Statements In C</title>
+</head>
+
+<body>
+    <h1>Introduction</h1>
+    <hr>
+    <h2>The Problem:</h2>
+    <p>
+        <strong>C Has No Built-In I/O Keywords:</strong><br>
+        Many languages provide facilities such as print and input, 
+        pure C only understands how to perform mathematical operations, control flow and logic all within computer memory. 
+        To communicate with devices such as keyboards, 
+        displays and disk drives C utilises a common set of functions provided by a header file:<br>
+        <code>#include &lt;stdio.h&gt;</code><br>
+        stdio.h stands for Standard Input and Outputs.
+    </p>
+    
+    <h2>Streams:</h2>
+    <p>
+        All input and output devices are considered to be streams in C. 
+        Streams represent a steady flow of data between your program and some external device. 
+        At program start up, the computer system opens three streams for you,<br>
+        stdin : for receiving data from your keyboard.<br> 
+        stdout : for sending normal output to your screen.<br> 
+        stderr : for sending error information to your screen (using another special output pathway).<br>
+    </p>
+
+    <h2>Types of I/O commands:</h2>
+    <p>
+        Each command in the stdio.h library can be classed under one of two headings 
+        according to how it processes information:<br>
+        Formatted I/O :	<br>
+            Uses special codes (such as %d, %f and %s) to convert between text and numerical values (and variables).<br>	
+            Example: printf(), scanf(), fprintf(), fscanf(), snprintf(), sscanf().<br>
+        Unformatted I/O : <br> 
+            Transfers data (either single characters or entire lines of text) as is  without converting.<br>	
+            Example: getchar(), putchar(), fgets(), puts(), fgetc(), fputc().
+    </p>
+    <h2>Buffers: </h2>
+    <p>
+        Typically data does not flow directly from the keyboard to a variable  
+        it goes via a short term storage facility (known as a buffer).<br>
+        A buffer is simply a temporary holding area in RAM 
+        that collects characters so your program can read keyboard input 
+        line-by-line and print screen output in fast, smooth batches.
+    </p>
+    <h3>How Data Enters Your Program (Input): </h3>
+    <pre>
+            Keyboard ──► [ stdin buffer ] ──► Input Commands (scanf / fgets / getchar)
+    </pre>
+    <p>
+        1.Keyboard:<br>
+        Characters can be typed using a keyboard.<br>
+        2.stdin buffer:<br>
+        Whilst typing, your computer holds these characters (temporarily) in a section of its own memory (known as RAM). 
+        When you press the enter key  a new line character ( \n ) is appended to the end of the data and 
+        it becomes accessible to your program.<br>
+        3.Input functions: <br>
+        Functions such as scanf(), fgets() and getchar() extract information from the above memory section 
+        and place it into variable locations within your program.
+    </p>
+    <h3>How Data Leaves Your Program (Output): </h3>
+    <pre>
+        Output Commands (printf / puts) ──► [ stdout buffer ] ──► Screen
+    </pre>
+    <p>
+        Output:<br>
+        Functions (such as printf() and puts()) format data for you.<br>
+        stdout buffer:<br>
+        Rather than outputting each character individually (which is slow) C stores characters in a holding area in memory.<br>
+        Screen:<br>
+        As soon as C detects a new line ( \n )  
+        or has completed outputting a block of text  
+        it then transfers all of the characters from this holding area to your computer screen in one go.
+    </p>
+    <hr>
+</body>
+</html>
