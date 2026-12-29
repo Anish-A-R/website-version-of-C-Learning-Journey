@@ -6,6 +6,318 @@
     <title>Output Statements</title>
 </head>
 <body>
+    <h1>Output Statements</h1>
+    <hr>
+
+    <h2>Standard Output: </h2>
+    <p>
+        To output information, programs write to 'output' streams. 
+        Within  there are two Standard Output streams, stdout and stderr - which provide open links to your computer's screen. 
+        Whilst both output to the same screen by default, these streams have distinct functions and operate in 
+        very different ways when storing information (buffering), 
+        reporting problems and communicating with your computer:<br>
+        stdout:<br>
+        Standard Output - used to output your program's regular outputs (for example, data, menus and queries) and other 'expected' information.<br>
+        stderr:<br>
+        Standard Error - used to output error and warning information, together with information regarding program failures (for example, 'Error: Division by zero').
+    </p>
+    <h2>A Small Comparision</h2>
+    <table border="1">
+    <thead>
+        <tr>
+        <th>Feature</th>
+        <th>Stdout</th>
+        <th>Stderr</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr>
+        <td><strong>What they are used for</strong></td>
+        <td>Normal information such as reports, menus and queries.</td>
+        <td>Error and warning information together with information regarding programme failures (for example "Error: Invalid input").</td>
+        </tr>
+        <tr>
+        <td><strong>Where they go</strong></td>
+        <td>Computer screen.</td>
+        <td>Computer screen.</td>
+        </tr>
+        <tr>
+        <td><strong>Buffering</strong></td>
+        <td>Information is stored in your computers memory (RAM) until \n (or some other ‘flush’) occurs.</td>
+        <td>Each character is sent directly to your computer screen.</td>
+        </tr>
+        <tr>
+        <td><strong>Common Uses</strong></td>
+        <td>printf(), puts(), putchar()</td>
+        <td>fprintf(stderr, ...), perror()</td>
+        </tr>
+        <tr>
+        <td><strong>Information lost on programme failure</strong></td>
+        <td>Any information stored in a programme’s memory (RAM) and not yet flushed to the screen is lost should the programme fail suddenly.</td>
+        <td>Information using stderr is displayed on the screen just before a programme fails and closes.</td>
+        </tr>
+    </tbody>
+    </table>
+    <hr>
+
+    <h2>Lets Begin</h2>
+    <p>
+        In Standard C, there are 11 standard functions which output data to either console or memory, 
+        excluding functions related to files, wide characters and those involving va_list(We will learn them later).<br>
+        We can divide the things into 3 types:<br>
+        <ol>
+            <li>Formatted Output Functions.</li>
+            <li>Unformatted Character Output Functions.</li>
+            <li>Unformatted String Output and Error Output Functions.</li>
+        </ol>
+        
+        <h3>Formatted Output Funtions:</h3>
+        <p>
+            Variables are stored in computer memory as sequences of 0s and 1s. However, your computer screen can only recognise text.<br>
+            Formatted output routines take a formatted string and translate your 0/1 variables into text using specific ‘format’ codes. The translated text is then output to some destination.<br>
+        
+            Here, we will see two functions,
+            <ol>
+                <li>printf</li>
+                <li>fprintf</li>
+            </ol>
+
+            Basic Syntax:
+        <code>
+            <pre>
+                
+                int printf(const char *format, ...);
+                int fprintf(FILE *stream, const char *format, ...);
+
+            </pre>
+        </code>    
+
+        <strong>Explanation:<br></strong>
+        printf:<br>
+            The printf function always outputs information to the standard output device - i.e., your screen.<br>
+        fprintf:<br>
+            This behaves just like printf but provides an extra parameter which specifies where (either stdout or stderr) the information is to be output. 
+            For example, printf(“Hi”) is equivalent to fprintf(stdout, “Hi”).<br>
+        Return Value:<br>
+            Both functions return the number of characters successfully output (as an integer) - or a negative value if there is an output problem.<br>    
+    </p>
+        <a href="printf and fprintf.html" target='_Blank'>Sorry But This is a big topic so please click here to vieew the complete printf and fprintf.</a>
+        <h3>Unformatted Character Output Functions:</h3>
+        <p>
+            
+            If only one character is to be printed and no % conversions required then unformatted characters 
+            provide a quicker and easier method - avoiding the need for C to process a formatted string.
+            <code>
+                <pre>
+
+                    int putchar(int ch);
+                    int putc(int ch, FILE *stream);
+                    int fputc(int ch, FILE *stream);
+
+                </pre>
+            </code>
+            <strong>Explanation:<br></strong>
+            
+            putchar(ch):<br>
+            Outputs one character - exactly the same as putc(ch,stdout).<br>
+            putc and fputc<br>
+            Both output one character to any nominated stream - either stdout or stderr.<br> 
+            Why int?<br>
+            Although you can pass a character (such as 'A') to these functions, 
+            C will convert such parameters to integer form before passing them to the functions.<br>
+            Return values:<br>
+            All three functions return an integer. 
+            On successful completion this integer is equal to the ASCII code for the character outputted - 
+            for example, 'A' gives 65. Should there be an error then EOF (which is -1) is returned. 
+            An int was chosen as the return type so that all the possible ASCII codes (from 0 to 255) can be returned - 
+            as well as -1 to indicate errors (without conflicting with any of the ASCII codes).
+        
+        </p>
+        <h3>Unformatted String and Error Output Functions:</h3>
+        <p>
+
+            String output functions provide a quicker and more secure method of printing 
+            an entire string - without analysing for % placeholders - than the printf() function 
+            which looks for such placeholders.
+
+            Basic Syntax:
+            <code>
+                <pre>
+
+                    int puts(const char *str);
+                    int fputs(const char *str, FILE *stream);
+                    void perror(const char *msg);
+
+                </pre>
+            </code>
+            <strong>Explanation:<br></strong>
+            Output functions
+            puts(str):<br>
+            Prints a string (str) to standard output and appends a new-line character (\n) 
+            to the end of the string.<br>
+            fputs(str, stream):<br>
+            Prints a string (str) to either standard output or standard error - 
+            you decide! No new-line is added and you can determine when to add one.<br>
+            perror(msg):<br>
+            Prints both your message (msg) and then a colon and space (i.e., “: ”) followed by a description of the most 
+            recent error provided by your operating system - all to standard error.<br>
+            Return Value:<br>
+            Both puts() and fputs() return a non-negative integer to indicate successful completion. 
+            They return -1 (EOF) to indicate that an output problem has occurred.<br>
+            perror() does not return a value - its return type is void.
+        </p>
+    </p>
     
+    
+    
+    <hr>
+    <h2>How Output Buffering Works???</h2>
+    <p>
+
+       Buffers
+        As mentioned previously buffers are used to store information in your computer’s Random Access Memory (RAM). <br>
+        However, both stdout and stderr differ in their handling of such storage.<br>
+        
+        <strong>Communicating with your computer’s display:</strong>
+        <br>
+        To communicate with your computer’s display C requests assistance from your Operating System – and this is relatively slow. 
+        To provide both fast and safe output, C treats stdout and stderr differently so that:<br>
+
+        <strong>1.stdout (Line Buffered):</strong>
+        <br>
+        Whilst outputting information to your computer’s display, stdout stores information in RAM 
+        and then only communicates with the Operating System when it has collected a full line of information. <br>
+        For example, 60 characters can be output in one go, which is far quicker than outputting 60 single characters.
+        <br>The stdout buffer is passed on to your display in response to one of the following:<br>
+        A new-line character (\n) being output (most frequently).<br>
+        The buffer filling up (typically containing between 1Kb and 4Kb of text).<br>
+        You explicitly request that it does so using fflush(stdout).<br>
+        When your program ends successfully (by returning 0; or using exit()), and also just prior to pausing to read from the keyboard (for most up-to-date computers) when using functions such as scanf() and fgets().
+        <br>
+        <strong>2. stderr (Un-buffered):</strong>
+        <br>
+        Unlike stdout, stderr does not store information in RAM. Instead each character is immediately transferred to your computer’s display as the relevant line of code is executed. As mentioned earlier, this is slower when outputting substantial amounts of information. However, it ensures that any error information is never held in your computer’s RAM should your program stop working or ‘crash’. 
+        <br>    
+    </p>
+    <hr>
+    <h2>The Code:</h2>
+    <p>Here even i was shocked to know, there are actually small difference when the buffers changes.</p>
+    <p><strong>
+        Important points to remember:<br>
+        1.Dont get scared by the code!!!<br>
+        2.We will explain everything step by step, 
+        your only role for now is copy the program and run it.<br>
+        3.Don't push yourself to understand the syntax and which library to use but rather understand the concept. 
+    </strong></p>
+    <h3><strong>This code is for Linux or Macos users: </strong></h3>
+    <code>
+        <pre>
+
+            #include &lt;stdio.h&gt;
+            #include &lt;unistd.h&gt;
+
+            int main(void) {
+                printf("Loading...");
+                sleep(2);
+                printf(" Done!\n");
+
+                printf("Saving...");
+                fflush(stdout);
+                sleep(2);
+                printf(" Saved!\n");
+
+                fprintf(stderr, "Alert: Immediate message!");
+                sleep(2);
+                fprintf(stderr, " Confirmed!\n");
+
+                return 0;
+            }
+
+        </pre>
+    </code>
+
+    <h3>Code Explanation: </h3>
+    <p>
+        <strong>1. The Header Files:</strong><br>
+        #include &lt;stdio.h&gt;:<br>
+            Gives our program access to standard input/output tools (printf, fprintf, fflush)<br> 
+            and the default streams (stdout and stderr).<br>
+        #include &lt;unistd.h&gt;: <br>
+            A Linux/macOS system header that gives us access to the sleep() function, <br>
+            allowing us to pause the program so we can observe the buffer in action.<br>
+        
+        <strong>2.Viewing data held in memory:</strong><br>
+        printf("Loading...");<br>
+        As mentioned earlier, 
+        printf() writes information to the standard output (stdout) - which is line buffered.<br>
+        So C stores 'Loading…' in a special area of memory (the buffer) and <br>
+        waits for further information on that line before passing anything to your display - 
+        hence there is no \n here.<br>
+        sleep(2);<br>
+        For two seconds the programme halts and as you check your computer screen at this point, 
+        nothing appears  'Loading...' is stored in memory and not displayed.<br>
+        printf("Done!\n");<br>
+        C then appends ' Done!\n ' to the end of 'Loading...' in memory. 
+        As soon as C detects \n, it writes all of the information in the buffer out to your computer screen  
+        and so both 'Loading... Done!' appear on your screen at once.<br>
+        
+        <strong>3.Using fflush to push the data from the buffer to the display:</strong><br>
+        printf("Saving...")<br>
+        As previously explained, 'Saving…' is placed into the standard output (stdout) memory area 
+        - without using \n.<br>
+        fflush(stdout);<br>
+        Rather than waiting for a new line character, we tell the C language to 
+        'Empty the contents of the stdout memory area and display them on the screen immediately'.<br>
+        sleep(2);<br>
+        As we have already emptied the stdout area, 
+        'Saving…' appears on your screen and the programme then stops for 2 seconds.<br>
+        printf("Saved!\n");<br>
+        Finally, after the 2 seconds are up, 'Saved!\n' is printed after 'Saving…' to complete the line.<br>
+        
+        <strong>4.Now the unbuffered(stderr)</strong><br>
+        fprintf(stderr, “Alert: Immediate message!”); <br>
+        It is similar to printf(). However, the first parameter allows you to specify where output should go - in this case to stderr. 
+        As there is no buffer (area of memory) associated with stderr, 'Alert: Immediate message!' 
+        is displayed on your computer screen without needing either \n nor fflush().<br>
+        sleep(2);<br>
+        The program is sleeping for 2 seconds whereas the 'Alert: Immediate message!' is already displayed.<br>
+        fprintf(stderr, “ Confirmed!\n”);<br>
+        After 2 seconds 'Confirmed!' is added to the existing line and the cursor then goes to the next line.
+        
+    </p>
+    <h3>
+        <strong>This is the code for windows users:</strong><br>
+    </h3>
+    <p>
+    <code>
+        <pre>
+           
+            #include &lt;stdio.h&gt;
+            #include &lt;windows.h&gt;
+
+            int main(void) {
+                printf("Loading...");
+                Sleep(2000);
+                printf(" Done!\n");
+
+                printf("Saving...");
+                fflush(stdout);
+                Sleep(2000);
+                printf(" Saved!\n");
+
+                fprintf(stderr, "Alert: Immediate message!");
+                Sleep(2000);
+                fprintf(stderr, " Confirmed!\n");
+
+                return 0;
+            }
+
+
+        </pre>
+    </code>
+    Also, here for windows.h is used as header<br>
+    Here, the explanation are the same but only difference sleep counts in milliseconds so we provide 2000 rather than 2
+    <hr>
+    </p>
 </body>
 </html>

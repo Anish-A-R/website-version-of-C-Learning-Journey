@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Printf and Fprintf Deep Dive</title>
+</head>
+<body>
+    <h1>Formatted Output Statements</h1>
+    <hr>
+    <h2>printf:</h2>
+        <p>
+            <strong>
+                Syntax:
+            </strong><br>
+
+            <code>
+                <pre>
+                    int printf(const char *format, ...);
+                </pre>
+            </code>
+
+            <h3>Lets Break Down Each Part:<br></h3>
+
+            <strong>1. The return value :<br></strong>
+            The int or the first word in the program is the return value of printf.<br> 
+            In addition to displaying information, each call to printf also performs some processing 
+            and returns an integer value.<br>
+            (i) On Successful operation or execution:<br>
+            The number of characters successfully printed to your screen 
+            (excluding the '\0' string-terminator) is returned.<br>
+            (ii) Problem:<br>
+            If there is a problem during the runtime - 
+            for example, a fault with the device to which output is sent, or a disk problem - 
+            then a negative number (typically -1) is returned.<br>
+            (iii) Too many characters:<br>
+            As mentioned above, integers have a maximum value (typically ~2.14 billion). 
+            So if you attempt to print more than 2,147,483,647 characters using a single printf statement 
+            then the count overflows. 
+            In standard C this leads to undefined behaviour - however on both Linux and macOS the function halts and returns -1.
+            <br>
+
+            <strong>2.The Function Name: <br></strong>
+            printf is the name of the fuction we are using to provide output to the screen or stdout.<br>
+
+            <strong>3.The First Input:<br></strong>
+            <code>const char *format</code><br>
+            <p>
+
+                This is the information which you enclose within quotes.<br> 
+                Why 'const'?<br>
+                The keyword 'const' guarantees that printf will read but not alter your string - 
+                allowing you to successfully send 'read-only' strings such as “Hello” without causing any problems.<br>
+                How printf processes strings?<br>
+                Printf processes each character in a string - 
+                continuing until it reaches the end of the string denoted by the special '\0' character.<br>
+                As it does so:<br>
+                Normal characters are output to your screen.
+                A % causes printf to enter 'format' mode and search for a variable.<br>
+                The '\0' character causes printf to terminate and return the number of characters processed.
+
+            </p>
+            <strong>4.The Three Dots:</strong>
+           <p>
+
+                The ... (called an ellipsis) means printf can accept 
+                zero or more extra inputs of any data type after the format string.<br>
+                In C, three dots must always follow all other specified arguments - 
+                there must also be at least one argument (format) specified before the three dots or the ellipsis .<br>
+                No type checking<br>
+                Usually C verifies that the correct type of variable is passed to a function. 
+                However, when using three dots or ellipsis operator this verification is disabled.<br> 
+                For example,<br> 
+                if you specify %f (to receive a floating point value) then pass an integer such as 5, 
+                C does NOT convert this to 5.0. Instead it incorrectly interprets some binary information and 
+                outputs meaningless data. (Modern compilers will alert you to this problem.)<br>
+                
+                Automatic promotion:<br>
+                As printf has no knowledge of the arguments being supplied, 
+                C automatically promotes (converts) smaller data types as follows:<br>
+                Small integers (char, short and bool) are promoted to int.<br>
+                Small floating points (float) are promoted to the bigger double type.<br>
+                Insufficient/Excess Arguments:<br>
+                Case1: Too few<br>
+                If you specify two %d format specifiers (for example - printf(“%d %d”, 10); ) 
+                but only provide one argument then printf does not realise that you have provided insufficient arguments. 
+                It then uses (arbitrarily) the next number stored in your computer's memory - 
+                which may well be meaningless.<br>
+                Case2: Too many<br>
+                If you provide more arguments than required (for example - printf(“%d”, 10, 20); ) 
+                then C still processes these. printf simply ignores any 'extra' arguments.
+                <h3>Examples:</h3>
+                <figure>
+                    <img src="Hello.png" alt="Hello World Program">
+                    <figcaption>This is a basic hello world Program.</figcaption>
+                    <img src="Hello-output.png" alt="Output of the hello world program.">
+                    <figcaption>Output of the hello world program.</figcaption>        
+                </figure>
+
+                
+                <h3>Anatomy of printf</h3>
+                <p>
+                    In C's official documentation, every % placeholder you write is called as Conversion Specification.<br>
+                    A 'Conversion Specification  (or format Placeholder) is indicated by a " % " character in a printf statement. 
+                    It provides information to C regarding information being passed and details on how to format 
+                    (for example, width, allignment and decimal places) prior to outputting data.<br>
+                </p>
+                
+                <pre>
+                    <strong>Structure:
+                    %  [parameter]  [flags]  [width]  [.precision]  [length]  Format_specifier
+                    │       │          │        │           │           │           │
+                    │       │          │        │           │           │           └─ 6. What type of data? (d, f, s, c...)
+                    │       │          │        │           │           └─────────── 5. How big is the data? (l, ll, z, L...)
+                    │       │          │        │           └─────────────────────── 4. How many decimals or max chars? (.2, .5...)
+                    │       │          │        └─────────────────────────────────── 3. Minimum space/padding? (10, *...)
+                    │       │          └──────────────────────────────────────────── 2. Alignment, signs, or zeros? (-, +, 0, #...)
+                    │       └─────────────────────────────────────────────────────── 1. Which variable to grab? (1$, 2$...)
+                    └─ Start of placeholder
+                    </strong>
+                </pre>
+                We will start to explore from right to left.
+           </p>  
+           
+           <hr>
+           
+           <h2>Format Specifier</h2>
+           A format Specifier is the final component of printf Converstion Specification 
+           (for example, d in %d and f in %.2f) and this indicates to the C programming language 
+           how to process and present the underlying binary information associated with a particular 
+           variable - for instance an integer, floating point value, single character and/or text string.
+           <table border>
+            <thead>
+            <tr>
+                <th>Specifier</th>
+                <th>Description</th>
+                <th>Example Output</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr>
+                <td><code>%d</code></td>
+                <td>Prints a signed integer in base 10 (decimal).</td>
+                <td><code>"-42"</code></td>
+            </tr>
+            <tr>
+                <td><code>%i</code></td>
+                <td>Prints a signed integer in base 10 – same as <code>%d</code> for printf.</td>
+                <td><code>"-42"</code></td>
+            </tr>
+            <tr>
+                <td><code>%u</code></td>
+                <td>Prints an unsigned (positive only) integer in base 10.</td>
+                <td><code>42</code></td>
+            </tr>
+            <tr>
+                <td><code>%o</code></td>
+                <td>Prints an unsigned integer in base 8 (octal).</td>
+                <td><code>52</code></td>
+            </tr>
+            <tr>
+                <td><code>%x</code></td>
+                <td>Prints an unsigned integer in base 16 (hex) using lower case letters (a-f).</td>
+                <td><code>2a</code></td>
+            </tr>
+            <tr>
+                <td><code>%X</code></td>
+                <td>Prints an unsigned integer in base 16 (hex) using upper case letters (A-F).</td>
+                <td><code>2A</code></td>
+            </tr>
+            <tr>
+                <td><code>%f</code></td>
+                <td>Prints a decimal value in fixed point format (6 decimal places by default). Lower case representations of infinity and NaN are used.</td>
+                <td><code>3.141590</code></td>
+            </tr>
+            <tr>
+                <td><code>%F</code></td>
+                <td>Same as <code>%f</code> but with upper case INF and NAN.</td>
+                <td><code>3.141590</code></td>
+            </tr>
+            <tr>
+                <td><code>%e</code></td>
+                <td>Prints a decimal value in exponential form using a lower case ‘e’.</td>
+                <td><code>3.141590e+00</code></td>
+            </tr>
+            <tr>
+                <td><code>%E</code></td>
+                <td>Prints a decimal value in exponential form using an upper case ‘E’.</td>
+                <td><code>3.141590E+00</code></td>
+            </tr>
+            <tr>
+                <td><code>%g</code></td>
+                <td>Selects either <code>%f</code> or <code>%e</code> (whichever produces the shorter output) and suppresses any trailing zeros.</td>
+                <td><code>3.14159</code></td>
+            </tr>
+            <tr>
+                <td><code>%G</code></td>
+                <td>Selects either <code>%F</code> or <code>%E</code> (whichever produces the shorter output) and suppresses any trailing zeros.</td>
+                <td><code>3.14159</code></td>
+            </tr>
+            <tr>
+                <td><code>%a</code></td>
+                <td>Prints a decimal value in hex floating point format – using lower case letters and p to indicate powers of 2.</td>
+                <td><code>0x1.921fb6p+1</code></td>
+            </tr>
+            <tr>
+                <td><code>%A</code></td>
+                <td>As for <code>%a</code> – but with upper case letters and P.</td>
+                <td><code>0X1.921FB6P+1</code></td>
+            </tr>
+            <tr>
+                <td><code>%c</code></td>
+                <td>Converts an integer to an unsigned char and then prints just that character.</td>
+                <td><code>A</code></td>
+            </tr>
+            <tr>
+                <td><code>%s</code></td>
+                <td>Prints successive characters from a character string up to (but not including) the terminating ‘\0’ character.</td>
+                <td><code>Hello</code></td>
+            </tr>
+            <tr>
+                <td><code>%p</code></td>
+                <td>Prints the address in memory of a pointer (typically in hex).</td>
+                <td><code>0x7ffee4b8</code></td>
+            </tr>
+            <tr>
+                <td><code>%n</code></td>
+                <td>Does not print anything. Instead it stores the number of characters printed to date into the integer pointed to by its argument.</td>
+                <td>(None)</td>
+            </tr>
+            <tr>
+                <td><code>%%</code></td>
+                <td>Prints a single % character. No variable is used.</td>
+                <td><code>%</code></td>
+            </tr>
+            </tbody>
+        </table>
+                <figure>
+                    <img src="age.png" alt="A simple program with Specifiers">
+                    <figcaption>This is a basic program that showcases the use of Format specifiers.</figcaption>
+                    <img src="age-output.png" alt="Output of the basic program showcase.">
+                    <figcaption>Output of the basic program showcase.</figcaption>
+                </figure>
+
+        </p>
+        <h2>Length Specifier:</h2>
+            <p>
+                Single letters such as l, ll, h and z are used before format specifiers 
+                to form constructs such as %lld and %zu.
+                By default, %d expects that you are providing a 32-bit integer value and %f expects that you provide a 64-bit floating point (double) value. 
+                However, you can modify this behaviour to cause printf to access either a smaller or significantly larger area of memory.
+            </p>
+            <p>
+                Things to Remember:<br>
+                Big to small:<br>
+                If you try to store a big (long long) variable into a small (%d) printf field then printf will truncate (lose) the top half of your variable.<br>
+                Small to big:<br>
+                Conversely, if you try to store a small (int) variable into a big (%lld) printf field then printf will concatenate your variable with 4 bytes of neighbouring 'junk' memory.
+            </p>
+            <table border>
+                <thead>
+                <tr>
+                    <th>Typeset modifiers</th>
+                    <th>Valid specifiers</th>
+                    <th>Data Type</th>
+                    <th>Typical usage</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr>
+                    <td>hh</td>
+                    <td>d, i, u, o, x, X</td>
+                    <td>signed char / unsigned char</td>
+                    <td>Small 1 byte values – either -128 to 127 or 0 to 255.</td>
+                </tr>
+                <tr>
+                    <td>h</td>
+                    <td>d, i, u, o, x, X</td>
+                    <td>short / unsigned short</td>
+                    <td>Small 2 byte values – from -32,768 to 32,767.</td>
+                </tr>
+                <tr>
+                    <td>l (lower case L)</td>
+                    <td>d, i, u, o, x, X</td>
+                    <td>long / unsigned long</td>
+                    <td>Large integers (either 4 or 8 bytes, depending on operating system).</td>
+                </tr>
+                <tr>
+                    <td>ll (double L)</td>
+                    <td>d, i, u, o, x, X</td>
+                    <td>long long / unsigned long long</td>
+                    <td>Very large 64-bit values (up to 9 and 18 Quintillion respectively).</td>
+                </tr>
+                <tr>
+                    <td>z</td>
+                    <td>d, i, u, o, x, X</td>
+                    <td>size_t / ssize_t</td>
+                    <td>For specifying array lengths, sizeof() and string lengths (strlen())</td>
+                </tr>
+                <tr>
+                    <td>j</td>
+                    <td>d, i, u, o, x, X</td>
+                    <td>intmax_t / uintmax_t</td>
+                    <td>Largest integers recognised by your compiler.</td>
+                </tr>
+                <tr>
+                    <td>t</td>
+                    <td>d, i, u, o, x, X</td>
+                    <td>ptrdiff_t</td>
+                    <td>Difference (in number of elements) between two pointers.</td>
+                </tr>
+                <tr>
+                    <td>L (capital L)</td>
+                    <td>f, F, e, E, g, G, a, A</td>
+                    <td>long double</td>
+                    <td>Very precise floating point values (80 or 128 bits).</td>
+                </tr>
+                <tr>
+                    <td>l (lower case L)</td>
+                    <td>c, s</td>
+                    <td>wint_t / wchar_t</td>
+                    <td>Wide characters and strings (for Unicode).</td>
+                </tr>
+                </tbody>
+            </table>
+            
+            <h2>Precision</h2>
+            <p>
+
+                A precision value can follow a full stop (.), comes before the length specifier such as %.2f, %.4d and %.5s.<br>
+                Usually many people associate the use of precision with rounding floating point numbers, 
+                it is also used to provide further control over how different types of information are displayed.<br>
+                If you do not specify a precision value then printf will apply some standard processing - 
+                for example, always displaying six decimal places for floating point values 
+                (so 3.5 would appear as 3.500000) and 
+                printing out the whole of a 1000 character string even if you just wish to see part of it.<br> 
+                Using precision allows you to define how floating point numbers are rounded and to specify a minimum number of digits for integers. 
+                It also enables you to truncate lengthy strings.
+
+            </p>
+            <table border>
+            <thead>
+            <tr>
+                <th>Category</th>
+                <th>Specifiers</th>
+                <th>Behaviour</th>
+                <th>Example</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr>
+                <td>Standard floats</td>
+                <td>f, F, e, E, a, A</td>
+                <td>Define how many decimal places are printed (and round the final digit). Leading zeros may be added where necessary.</td>
+                <td>%.2f, 3.146 → 3.15</td>
+            </tr>
+            <tr>
+                <td>Smart floats</td>
+                <td>g, G</td>
+                <td>Define how many ‘significant’ digits are printed (both before and after the decimal place).</td>
+                <td>%.3g, 12.345 → 12.3</td>
+            </tr>
+            <tr>
+                <td>Integers</td>
+                <td>d, i, u, o, x, X</td>
+                <td>Define the minimum number of digits to be printed. Leading zeros will be added where required.</td>
+                <td>%.4d, 42 → 0042</td>
+            </tr>
+            <tr>
+                <td>Strings</td>
+                <td>s</td>
+                <td>Define how many bytes are to be printed. Longer strings will be truncated.</td>
+                <td>%.4s, “Hello” → Hell</td>
+            </tr>
+            <tr>
+                <td>Characters and pointers</td>
+                <td>c, p, n</td>
+                <td>Unsupported. Applying a precision to these results in undefined behaviour.</td>
+                <td>%.2c, ‘A’ → (invalid/UB)</td>
+            </tr>
+            </tbody>    
+        </table>
+
+            <strong><p>
+                Example Code:
+            </p></strong>
+            <figure>
+                <img src="Precision.png" alt="Demonstrating Precision">
+                <img src="Precision-Output.png" alt="The output of the Precision demonstration.">
+            </figure>
+            <strong>Dynamic Precision:</strong><br>
+            <p>
+                Generally the '2' in %.2f is fixed within a formatted string. 
+                However variable precision allows this value to be replaced by a wildcard (.*) - 
+                creating a format such as %.*f (or %.*s).<br>
+                Whenever printf encousnters a '.*' it stops and takes an integer from your arguments to use as the precision specifier - 
+                before printing out the required data.
+            </p>
+            <img src="Dynamic-Precision.png" alt="Code for Dynamic Precision">
+            <img src="Dynamic-Precision-Output.png" alt="Output for the code">
+            
+            <h2>Width</h2>
+            <p>
+
+                A positive integer can be given before the decimal point (or before the precision or length/type - such as %5.2d and %10s) 
+                to define a 'width'. 
+                This defines how many characters wide your data will be when printed.<br>
+                If your data is less than the defined width then printf pads (by default using spaces) on the left hand side to make up the required width.<br>
+                If your data is greater than the defined width then printf ignore's width and outputs everything.
+
+            </p>
+            <img src="Width.png" alt="Sample Code for Width">
+            <img src="Width-Output.png" alt="The output of the sample code."><br>
+            <strong>Dynamic Width:</strong><br>
+            <p>
+                Just like dynamic width we can do for precision.<br>
+                The only difference would be the star symbol comes before the dot.
+            </p>
+            <img src="DynamicWidth-Code.png" alt="Sample code show casing dynamic width">
+            <img src="Dynamic-Precision-Output.png" alt="The output of the sample code">
+
+        <h2>Flags</h2>
+        <table border>
+        <thead>
+        <tr>
+            <th>Format Specifiers</th>
+            <th>Name</th>
+            <th>Description</th>
+            <th>Example</th>
+            <th>Result</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr>
+            <td><code>-</code></td>
+            <td>Left-Align</td>
+            <td>Left-justifies values (as opposed to right-justifying) within the specified width.</td>
+            <td><code>printf("%-6d", 42);</code></td>
+            <td><pre>42    </pre></td>
+        </tr>
+        <tr>
+            <td><code>+</code></td>
+            <td>Force Sign</td>
+            <td>Always places a plus or minus sign before both positive and negative signed values.</td>
+            <td><code>printf("%+d, %+d", 42, -42);</code></td>
+            <td><pre>+42, -42</pre></td>
+        </tr>
+        <tr>
+            <td><code>(space)</code></td>
+            <td>Space Sign</td>
+            <td>Places a space before positive values so that both positive and negative values are correctly aligned.</td>
+            <td><code>printf("% d\n% d", 42, -42);</code></td>
+            <td><pre> 42   -42</pre></td>
+        </tr>
+        <tr>
+            <td><code>0</code></td>
+            <td>Zero-Pad</td>
+            <td>Pads any unused space in the defined width area using zeros (rather than spaces).</td>
+            <td><code>printf("%05d", 42);</code></td>
+            <td><pre>00042</pre></td>
+        </tr>
+        <tr>
+            <td><code>#</code></td>
+            <td>Alternate Form</td>
+            <td>Adds <code>0x</code>/<code>0X</code> before hexadecimal values (<code>%#x</code>) and <code>0</code> before octal values (<code>%#o</code>). Also adds a decimal point to float values where appropriate (<code>%#g</code>).</td>
+            <td><code>printf("%#x, %#o", 42, 42);</code></td>
+            <td><pre>0x2a, 052</pre></td>
+        </tr>
+        <tr>
+            <td><code>'</code></td>
+            <td>Thousands Separator</td>
+            <td>Inserts appropriate thousand separators (based on your computer's settings – for example 1000000 becomes 1,000,000).</td>
+            <td><code>printf("%'d", 1000000);</code></td>
+            <td><pre>1,000,000</pre></td>
+        </tr>
+        </tbody>
+    </table>
+    <strong>Precedence:</strong><br>
+    <p>
+        Rule 1:<br>
+        If you specify both + and " "(%+ d) then + is selected and +42 printed.<br>
+        Rule 2:<br>
+        If you specify %-05d and pass in 42 then printf will ignore the 0 and right pad with spaces giving “42 ”.<br>
+        (note that right padding with 0s would alter the value - turning 42 into 42000. So to avoid this the 0 flag is completly ignored).<br>
+        Rule 3:<br>
+        When both zero-padded and precision are specified for integer values (for example %06.3d and 7) then .3d is used to pad 7 to give 007. 
+        The rest of the field is then space-padded (not zero-padded) resulting in “  007”.<br>
+        This basically means ignore the flag completely.<br>
+        Rule 4:<br>
+        Using %#x and passing in 0 results in 0 being printed (and not 0x0). 
+        Similarly, %#o and 0 gives 0 (and not 00).<br>
+    </p>
+    <hr>
+    <h2>fprintf:</h2>
+    <hr>
+</body>
+</html>
